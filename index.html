@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CardioOx Alert — Dr. Kevin Amador</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tipografía editorial médica: Source Serif 4 + IBM Plex Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-paper: #F6F7F4;
+      --surface: #FFFFFF;
+      --ink: #1C2526;
+      --ink-muted: #526063;
+      --border: #D9DFDC;
+      --accent-blue: #1D4E6E;
+      --sage: #2D6A4F;
+      --amber: #B45309;
+      --crimson: #9F1239;
+    }
+    body {
+      font-family: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-paper);
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+    .font-serif-clinical {
+      font-family: 'Source Serif 4', Georgia, serif;
+    }
+    .clinical-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 2px 10px -2px rgba(28, 37, 38, 0.05);
+    }
+    details summary::-webkit-details-marker {
+      display: none;
+    }
+    details summary {
+      list-style: none;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(14px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .toast-anim {
+      animation: slideUp 0.22s ease-out forwards;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; }
+      .clinical-card { box-shadow: none !important; border-color: #cbd5e1 !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased pb-14">
+
+  <!-- ENCABEZADO EDITORIAL CLÍNICO -->
+  <header class="bg-[#1C2526] text-stone-100 border-b border-stone-700 sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3.5">
+        <div class="w-10 h-10 rounded-lg bg-[#1D4E6E] border border-sky-300/30 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5 text-stone-100" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12h3.5l2.2-6 3.6 12 2.4-7.5 1.8 3.5H21" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-serif-clinical text-lg sm:text-xl font-bold tracking-tight leading-none text-white">CardioOx Alert</h1>
+          <p class="text-[11px] sm:text-xs text-stone-300 mt-1">Dr. Kevin Amador · <span class="text-stone-400">Kevin Esau Amador Arteaga</span></p>
+        </div>
+      </div>
+
+      <!-- ÚNICOS DOS BOTONES GLOBALES EN LA BARRA SUPERIOR -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnResetAll" type="button" class="px-3.5 py-2 rounded-lg border border-stone-500 bg-transparent hover:bg-stone-800 text-stone-100 text-xs font-semibold transition cursor-pointer">
+          ↺ Reiniciar todo
+        </button>
+        <button id="btnUploadAnalyze" type="button" class="px-4 py-2 rounded-lg bg-[#2D6A4F] hover:bg-[#245640] text-white text-xs font-semibold shadow-sm transition cursor-pointer">
+          ↑ Subir y analizar datos
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 mt-5 space-y-5">
+
+    <!-- FRANJA DE ESTADO / ALERTA CLÍNICA SEGÚN IMPORTANCIA -->
+    <div id="alertBanner" class="rounded-xl p-4 sm:p-5 border transition-colors duration-300 bg-white border-[#D9DFDC] text-[#1C2526]">
+      <div class="flex items-start gap-3.5">
+        <div id="bannerIcon" class="w-9 h-9 rounded-lg bg-stone-100 text-stone-600 flex items-center justify-center shrink-0 text-base font-bold border border-stone-200">
+          —
+        </div>
+        <div>
+          <p id="bannerLabel" class="text-[11px] font-semibold uppercase tracking-widest text-[#526063]">Estado clínico</p>
+          <h2 id="bannerTitle" class="font-serif-clinical text-lg sm:text-xl font-bold leading-snug mt-0.5">Listo para evaluación</h2>
+          <p id="bannerDesc" class="text-xs sm:text-sm text-[#526063] mt-0.5 hidden"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- FILA SUPERIOR: PANEL 1 (OXÍMETRO) + PANEL 2 (TENSIÓMETRO) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+      <!-- PANEL 1: FILIACIÓN + OXÍMETRO HEALTHTREE JKS50C -->
+      <section class="lg:col-span-6 clinical-card overflow-hidden flex flex-col">
+        <div class="px-5 py-3.5 border-b border-[#D9DFDC] bg-[#F9FAF8]">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[#1D4E6E]">Panel 1 · Filiación y Oximetría (HealthTree JKS50C)</h3>
+        </div>
+
+        <div class="p-4 sm:p-5 space-y-4 flex-1">
+          <!-- Edad + Grupo etario explícito + Sexo -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div>
+              <label for="inEdad" class="block font-semibold text-[#526063] mb-1">Edad (años)</label>
+              <input id="inEdad" type="number" min="0" max="120" placeholder="Ej: 32" class="w-full rounded-lg border border-[#D9DFDC] px-3 py-2 font-semibold bg-white text-[#1C2526] focus:outline-none focus:ring-2 focus:ring-[#1D4E6E]" />
+            </div>
+            <div>
+              <label for="inGrupoEtario" class="block font-semibold text-[#526063] mb-1">Grupo etario</label>
+              <select id="inGrupoEtario" class="w-full rounded-lg border border-[#D9DFDC] px-2.5 py-2 font-semibold bg-white text-[#1C2526] focus:outline-none focus:ring-2 focus:ring-[#1D4E6E]">
+                <option value="">— Seleccionar grupo —</option>
+                <option value="pediatrico">Pediátrico / adolescente (&lt;18 años)</option>
+                <option value="joven">Adulto joven (18–39 años)</option>
+                <option value="medio">Adulto de mediana edad (40–64 años)</option>
+                <option value="mayor">Adulto mayor (≥65 años)</option>
+              </select>
+            </div>
+            <div>
+              <label for="patientSex" class="block font-semibold text-[#526063] mb-1">Sexo biológico</label>
+              <select id="patientSex" class="w-full rounded-lg border border-[#D9DFDC] px-2.5 py-2 font-semibold bg-white text-[#1C2526] focus:outline-none focus:ring-2 focus:ring-[#1D4E6E]">
+                <option value="">—</option>
+                <option value="Masculino">Masculino</option>
+                <option value="Femenino">Femenino</option>
+                <option value="No especificado">No especificado</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Zona de carga PDF / Imagen -->
+          <div id="dropZone" class="rounded-xl border border-dashed border-[#1D4E6E]/50 bg-[#F4F7F8] hover:bg-[#EDF2F4] transition p-4 text-center cursor-pointer no-print">
+            <input id="oxFileInput" type="file" accept=".pdf,image/*" class="hidden" />
+            <p class="text-xs sm:text-sm font-semibold text-[#1C2526]">Subir reporte PDF o captura de HealthTree</p>
+            <p class="text-[11px] text-[#526063] mt-0.5">Extracción directa (<span class="font-semibold">pdf.js</span>) con respaldo OCR (<span class="font-semibold">Tesseract.js</span>)</p>
+            <button id="btnSelectOxFile" type="button" class="mt-3 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#1D4E6E] hover:bg-[#163D57] text-white text-xs font-semibold transition cursor-pointer">
+              + Seleccionar PDF o Imagen
+            </button>
+          </div>
+
+          <!-- Barra de estado PDF / OCR -->
+          <div id="ocrStatusBox" class="hidden rounded-lg border border-sky-200 bg-sky-50 px-3.5 py-2.5 text-xs text-sky-900">
+            <div class="flex items-center justify-between gap-2">
+              <span id="ocrStatusText" class="font-semibold">Procesando archivo...</span>
+              <span id="ocrStatusPct" class="font-bold"></span>
+            </div>
+            <div class="w-full h-1.5 bg-sky-200 rounded-full overflow-hidden mt-1.5">
+              <div id="ocrProgressBar" class="h-full bg-[#1D4E6E] transition-all duration-200" style="width: 10%"></div>
+            </div>
+          </div>
+
+          <!-- Desplegable de valores leídos del oxímetro -->
+          <details id="oxValuesDetails" class="rounded-lg border border-[#D9DFDC] bg-[#F9FAF8] p-3 text-xs">
+            <summary class="cursor-pointer font-semibold text-[#1C2526] flex items-center justify-between">
+              <span>Revisar / ajustar valores leídos del oxímetro</span>
+              <span class="text-[#526063] text-[11px]">▼</span>
+            </summary>
+            <div class="grid grid-cols-2 gap-2.5 text-xs mt-3">
+              <div class="col-span-2">
+                <label for="oxDuration" class="block font-semibold text-[#526063] mb-0.5">Duración total (HH:MM:SS)</label>
+                <input id="oxDuration" type="text" placeholder="00:00:00" class="w-full rounded-lg border border-[#D9DFDC] px-2.5 py-1.5 font-semibold bg-white" />
+              </div>
+              <div>
+                <label for="spo2_95" class="block font-semibold text-[#526063] mb-0.5">SpO₂ ≥95% (% Total)</label>
+                <input id="spo2_95" type="number" min="0" max="100" placeholder="0" class="w-full rounded-lg border border-[#D9DFDC] px-2.5 py-1.5 font-semibold bg-white" />
+              </div>
+              <div>
+                <label for="spo2_95_time" class="block font-semibold text-[#526063] mb-0.5">Duración ≥95%</label>
+                <input id="spo2_95_time" type="text" placeholder="00:00:00" class="w-full rounded-lg border border-[#D9DFDC] px-2.5 py-1.5 font-semibold bg-white" />
+              </div>
+              <div>
+                <label for="spo2_90_94" class="block font-semibold text-[#526063] mb-0.5">SpO₂ 90–94% (% Total)</label>
+                <input id="spo2_90_94" type="number" min="0" max="100" placeholder="0" class="w-full rounded-lg border border-[#D9DFDC] px-2.5 py-1.5 font-semibold bg-white" />
+              </div>
+              <div>
+                <label for="fc_50_120" class="block font-semibold text-[#526063] mb-0.5">FC 50–120 (% Total)</label>
+                <input id="fc_50_120" type="number" min="0" max="100" placeholder="0" class="w-full rounded-lg border border-[#D9DFDC] px-2.5 py-1.5 font-semibold bg-white" />
+              </div>
+              <div>
+                <label for="spo2_low_dur_sec" class="block font-semibold text-[#526063] mb-0.5">Duración sostenida &lt;90–92% (seg)</label>
+                <input id="spo2_low_dur_sec" type="number" min="0" max="36000" placeholder="0" class="w-full rounded-lg border border-[#D9DFDC] px-2.5 py-1.5 font-semibold bg-white" />
+              </div>
+              <div>
+                <label for="spo2_lt90" class="block font-semibold text-[#526063] mb-0.5">SpO₂ &lt;90% (% Total, si &gt;45 s)</label>
+                <input id="spo2_lt90" type="number" min="0" max="100" placeholder="0" class="w-full rounded-lg border border-[#D9DFDC] px-2.5 py-1.5 font-semibold bg-white" />
+              </div>
+              <div>
+                <label for="spo2_80_89" class="block font-semibold text-[#526063] mb-0.5">SpO₂ 80–89% (% Total, si &gt;45 s)</label>
+                <input id="spo2_80_89" type="number" min="0" max="100" placeholder="0" class="w-full rounded-lg border border-[#D9DFDC] px-2.5 py-1.5 font-semibold bg-white" />
+              </div>
+            </div>
+          </details>
+
+          <details class="rounded-lg border border-[#D9DFDC] bg-white p-2.5 text-[11px] text-[#526063] no-print">
+            <summary class="cursor-pointer font-semibold">Ver texto crudo detectado del PDF / OCR</summary>
+            <pre id="rawPdfText" class="mt-2 max-h-28 overflow-auto whitespace-pre-wrap break-words bg-[#F9FAF8] p-2 rounded border border-[#D9DFDC] text-[10px]">—</pre>
+          </details>
+        </div>
+      </section>
+
+      <!-- PANEL 2: TENSIÓMETRO MODEL 01 -->
+      <section class="lg:col-span-6 clinical-card overflow-hidden flex flex-col">
+        <div class="px-5 py-3.5 border-b border-[#D9DFDC] bg-[#F9FAF8]">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[#1D4E6E]">Panel 2 · Presión Arterial (Model 01 — Protocolo 3 Tomas)</h3>
+        </div>
+
+        <div class="p-4 sm:p-5 space-y-3.5 flex-1">
+          <!-- TOMA 1 -->
+          <div class="rounded-lg border border-[#D9DFDC] bg-[#F9FAF8] p-3">
+            <div class="flex flex-wrap items-center justify-between gap-1 mb-2">
+              <span class="text-xs font-bold text-[#1C2526]">Toma 1 (Inicial)</span>
+              <span class="text-[10px] font-semibold text-[#1D4E6E]">Reposo previo: 5 min</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-xs">
+              <div>
+                <label class="block text-[10px] font-semibold text-[#526063] mb-0.5">SYS (mmHg)</label>
+                <input id="bp1_sys" type="number" min="50" max="300" placeholder="—" class="w-full rounded-lg border border-[#D9DFDC] px-2.5 py-1.5 font-bold bg-white" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold text-[#526063] mb-0.5">DIA (mmHg)</label>
+                <input id="bp1_dia" type="number" min="30" max="200" placeholder="—" class="w-full rounded-lg border border-[#D9DFDC] px-2.5 py-1.5 font-bold bg-white" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold text-[#526063] mb-0.5">PUL (lpm)</label>
+                <input id="bp1_pul" type="number" min="30" max="240" placeholder="—" class="w-full rounded-lg border border-[#D9DFDC] px-2.5 py-1.5 font-bold bg-white" />
+              </div>
+            </div>
+          </div>
+
+          <!-- TOMA 2 -->
+          <div class="rounded-lg border border-[#D9DFDC] bg-[#F9FAF8] p-3">
+            <div class="flex flex-wrap items-center justify-between gap-1 mb-2">
+              <span class="text-xs font-bold text-[#1C2526]">Toma 2 (Confirmación)</span>
+              <span class="text-[10px] font-semibold text-[#B45309]">Esperar 1–2 min</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-xs">
+              <div>
+                <label class="block text-[10px] font-semibold text-[#526063] mb-0.5">SYS (mmHg)</label>
+                <input id="bp2_sys" type="number" min="50" max="300" placeholder="—" class="w-full rounded-lg border border-[#D9DFDC] px-2.5 py-1.5 font-bold bg-white" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold text-[#526063] mb-0.5">DIA (mmHg)</label>
+                <input id="bp2_dia" type="number" min="30" max="200" placeholder="—" class="w-full rounded-lg border border-[#D9DFDC] px-2.5 py-1.5 font-bold bg-white" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold text-[#526063] mb-0.5">PUL (lpm)</label>
+                <input id="bp2_pul" type="number" min="30" max="240" placeholder="—" class="w-full rounded-lg border border-[#D9DFDC] px-2.5 py-1.5 font-bold bg-white" />
+              </div>
+            </div>
+          </div>
+
+          <!-- TOMA 3 -->
+          <div class="rounded-lg border border-[#D9DFDC] bg-[#F9FAF8] p-3">
+            <div class="flex flex-wrap items-center justify-between gap-1 mb-2">
+              <span class="text-xs font-bold text-[#1C2526]">Toma 3 (Promedio fino)</span>
+              <span class="text-[10px] font-semibold text-[#2D6A4F]">Esperar 1–2 min</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-xs">
+              <div>
+                <label class="block text-[10px] font-semibold text-[#526063] mb-0.5">SYS (mmHg)</label>
+                <input id="bp3_sys" type="number" min="50" max="300" placeholder="—" class="w-full rounded-lg border border-[#D9DFDC] px-2.5 py-1.5 font-bold bg-white" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold text-[#526063] mb-0.5">DIA (mmHg)</label>
+                <input id="bp3_dia" type="number" min="30" max="200" placeholder="—" class="w-full rounded-lg border border-[#D9DFDC] px-2.5 py-1.5 font-bold bg-white" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold text-[#526063] mb-0.5">PUL (lpm)</label>
+                <input id="bp3_pul" type="number" min="30" max="240" placeholder="—" class="w-full rounded-lg border border-[#D9DFDC] px-2.5 py-1.5 font-bold bg-white" />
+              </div>
+            </div>
+          </div>
+
+          <div id="bpSuggestionBox" class="rounded-lg border border-[#D9DFDC] bg-white p-3 text-xs text-[#526063] hidden"></div>
+
+          <!-- KPIs de Presión Arterial -->
+          <div class="grid grid-cols-3 gap-2.5 text-center pt-1">
+            <div class="rounded-lg bg-[#1C2526] text-white p-2.5">
+              <p class="text-[10px] text-stone-400 font-semibold uppercase">PA Promedio</p>
+              <p id="bpAvgText" class="text-sm sm:text-base font-bold mt-0.5">—/—</p>
+              <p class="text-[10px] text-stone-400">mmHg</p>
+            </div>
+            <div class="rounded-lg bg-[#1C2526] text-white p-2.5">
+              <p class="text-[10px] text-stone-400 font-semibold uppercase">PAM</p>
+              <p id="bpMapText" class="text-sm sm:text-base font-bold mt-0.5">—</p>
+              <p class="text-[10px] text-stone-400">mmHg</p>
+            </div>
+            <div class="rounded-lg bg-[#1C2526] text-white p-2.5">
+              <p class="text-[10px] text-stone-400 font-semibold uppercase">Pulso</p>
+              <p id="bpPulText" class="text-sm sm:text-base font-bold mt-0.5">—</p>
+              <p class="text-[10px] text-stone-400">lpm</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- CUADRO 1: RESUMEN DE PARÁMETROS -->
+    <section class="clinical-card overflow-hidden">
+      <div class="px-5 py-3 border-b border-[#D9DFDC] bg-[#F9FAF8] flex flex-wrap items-center justify-between gap-2">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-[#1D4E6E]">Cuadro 1 · Síntesis de Parámetros</h3>
+        <span id="c1Meta" class="text-xs font-semibold text-[#526063] hidden"></span>
+      </div>
+
+      <div class="p-4 sm:p-5 space-y-4">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="rounded-lg border border-[#D9DFDC] bg-[#F9FAF8] p-3">
+            <p class="text-[11px] font-semibold text-[#526063]">PA Promedio / Categoría</p>
+            <p id="c1BP" class="text-base sm:text-lg font-bold text-[#1C2526] mt-0.5">—</p>
+            <p id="c1BPCat" class="text-[11px] font-semibold text-[#526063] mt-0.5"></p>
+          </div>
+          <div class="rounded-lg border border-[#D9DFDC] bg-[#F9FAF8] p-3">
+            <p class="text-[11px] font-semibold text-[#526063]">SpO₂ Media Ponderada</p>
+            <p id="c1Spo2Mean" class="text-base sm:text-lg font-bold text-[#1D4E6E] mt-0.5">—</p>
+            <p class="text-[10px] text-[#526063] mt-0.5">Ponderada por tiempo</p>
+          </div>
+          <div class="rounded-lg border border-[#D9DFDC] bg-[#F9FAF8] p-3">
+            <p class="text-[11px] font-semibold text-[#526063]">Tiempo en SpO₂ ≥95%</p>
+            <p id="c1Spo295" class="text-base sm:text-lg font-bold text-[#2D6A4F] mt-0.5">—</p>
+            <p id="c1Spo295Time" class="text-[10px] text-[#526063] mt-0.5"></p>
+          </div>
+          <div id="c1Lt90Card" class="hidden rounded-lg border border-[#9F1239]/40 bg-rose-50 p-3">
+            <p class="text-[11px] font-semibold text-[#9F1239]">Hipoxemia sostenida (&gt;45 s)</p>
+            <p id="c1Lt90" class="text-base sm:text-lg font-bold text-[#9F1239] mt-0.5">—</p>
+            <p id="c1Lt90Dur" class="text-[10px] text-[#9F1239] mt-0.5"></p>
+          </div>
+        </div>
+
+        <!-- Barra de distribución -->
+        <div>
+          <p class="text-xs font-semibold text-[#526063] mb-1.5">Distribución temporal de SpO₂</p>
+          <div class="w-full h-3.5 rounded-full overflow-hidden bg-stone-200 flex">
+            <div id="barGreen" class="h-full bg-[#2D6A4F] transition-all duration-300" style="width: 0%"></div>
+            <div id="barAmber" class="h-full bg-[#B45309] transition-all duration-300" style="width: 0%"></div>
+            <div id="barRed" class="h-full bg-[#9F1239] transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <div class="flex flex-wrap gap-x-5 gap-y-1 text-[11px] mt-2 font-semibold text-[#526063]">
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#2D6A4F]"></span>
+              ≥95%: <span id="lbl95" class="text-[#1C2526]">—</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#B45309]"></span>
+              90–94%: <span id="lbl9094" class="text-[#1C2526]">—</span>
+            </span>
+            <span id="wrapLt90" class="hidden inline-flex items-center gap-1.5 text-[#9F1239]">
+              <span class="w-2.5 h-2.5 rounded-full bg-[#9F1239]"></span>
+              &lt;90% (&gt;45 s): <span id="lblLt90" class="font-bold">—</span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CUADRO 2: ALERTAS ESCALONADAS -->
+    <section class="clinical-card overflow-hidden">
+      <div class="px-5 py-3 border-b border-[#D9DFDC] bg-[#F9FAF8]">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-[#1D4E6E]">Cuadro 2 · Alertas Escalonadas y Correlación</h3>
+      </div>
+      <div class="p-4 sm:p-5 grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="rounded-lg border border-[#D9DFDC] bg-[#F9FAF8] p-3.5">
+          <h4 class="text-xs font-bold text-[#1D4E6E] uppercase mb-2">1. Síndromes posibles</h4>
+          <ul id="listSyndromes" class="text-xs text-[#1C2526] space-y-1.5 list-disc pl-4"></ul>
+        </div>
+        <div class="rounded-lg border border-amber-200 bg-amber-50/50 p-3.5">
+          <h4 class="text-xs font-bold text-[#B45309] uppercase mb-2">2. Enfermedades posibles</h4>
+          <ul id="listDiseases" class="text-xs text-[#1C2526] space-y-1.5 list-disc pl-4"></ul>
+        </div>
+        <div class="rounded-lg border border-rose-200 bg-rose-50/50 p-3.5">
+          <h4 class="text-xs font-bold text-[#9F1239] uppercase mb-2">3. Signos de alarma</h4>
+          <ul id="listAlarms" class="text-xs text-[#1C2526] space-y-1.5 list-disc pl-4"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- CUADRO 3: CORRELACIÓN CLÍNICA Y EXPLORACIÓN FÍSICA -->
+    <section class="clinical-card overflow-hidden">
+      <div class="px-5 py-3 border-b border-[#D9DFDC] bg-[#F9FAF8]">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-[#1D4E6E]">Cuadro 3 · Síntomas y Exploración Física</h3>
+      </div>
+      <div class="p-4 sm:p-5 space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+          <div class="rounded-lg border border-[#D9DFDC] bg-[#F9FAF8] p-3.5 space-y-2.5">
+            <h4 class="font-bold text-[#1C2526] uppercase text-[11px]">Neurológicos</h4>
+            <label class="flex items-center gap-2 font-medium cursor-pointer">
+              <input id="chkCefalea" type="checkbox" class="rounded border-[#D9DFDC] text-[#1D4E6E]" />
+              Cefalea intensa / pulsátil
+            </label>
+            <div class="pl-6">
+              <label for="valCefalea" class="block text-[10px] text-[#526063] font-semibold mb-0.5">EVA (0–10)</label>
+              <input id="valCefalea" type="number" min="0" max="10" value="0" class="w-20 rounded border border-[#D9DFDC] px-2 py-1 font-semibold bg-white" />
+            </div>
+            <label class="flex items-center gap-2 font-medium cursor-pointer">
+              <input id="chkVisual" type="checkbox" class="rounded border-[#D9DFDC] text-[#1D4E6E]" />
+              Visión borrosa / fosfenos
+            </label>
+          </div>
+
+          <div class="rounded-lg border border-[#D9DFDC] bg-[#F9FAF8] p-3.5 space-y-2.5">
+            <h4 class="font-bold text-[#1C2526] uppercase text-[11px]">Cardiorrespiratorios</h4>
+            <label class="flex items-center gap-2 font-medium cursor-pointer">
+              <input id="chkDolorTorax" type="checkbox" class="rounded border-[#D9DFDC] text-[#1D4E6E]" />
+              Dolor torácico opresivo
+            </label>
+            <div>
+              <label for="valDisnea" class="block text-[10px] text-[#526063] font-semibold mb-0.5">Disnea mMRC (0–4)</label>
+              <select id="valDisnea" class="w-full rounded border border-[#D9DFDC] px-2 py-1 font-semibold bg-white">
+                <option value="0">0 — Solo ejercicio intenso</option>
+                <option value="1">1 — Al caminar rápido</option>
+                <option value="2">2 — Más lento que su edad</option>
+                <option value="3">3 — Se detiene a los 100 m</option>
+                <option value="4">4 — En reposo</option>
+              </select>
+            </div>
+            <label class="flex items-center gap-2 font-medium cursor-pointer">
+              <input id="chkPalpitaciones" type="checkbox" class="rounded border-[#D9DFDC] text-[#1D4E6E]" />
+              Palpitaciones / ritmo irregular
+            </label>
+          </div>
+
+          <div class="rounded-lg border border-[#D9DFDC] bg-[#F9FAF8] p-3.5 space-y-2.5">
+            <h4 class="font-bold text-[#1C2526] uppercase text-[11px]">Sueño (SAOS)</h4>
+            <label class="flex items-center gap-2 font-medium cursor-pointer">
+              <input id="chkRonquidos" type="checkbox" class="rounded border-[#D9DFDC] text-[#1D4E6E]" />
+              Ronquidos habituales
+            </label>
+            <label class="flex items-center gap-2 font-medium cursor-pointer">
+              <input id="chkApneas" type="checkbox" class="rounded border-[#D9DFDC] text-[#1D4E6E]" />
+              Apneas presenciadas
+            </label>
+            <div>
+              <label for="valEpworth" class="block text-[10px] text-[#526063] font-semibold mb-0.5">Epworth (0–24)</label>
+              <input id="valEpworth" type="number" min="0" max="24" value="0" class="w-24 rounded border border-[#D9DFDC] px-2 py-1 font-semibold bg-white" />
+            </div>
+          </div>
+        </div>
+
+        <details class="rounded-lg border border-[#D9DFDC] bg-[#F4F7F8] p-3.5 text-xs">
+          <summary class="cursor-pointer font-bold text-[#1D4E6E] flex items-center justify-between">
+            <span>Submenú de Exploración Física Dirigida</span>
+            <span class="text-[11px]">Desplegar ▼</span>
+          </summary>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-3 pt-3 border-t border-[#D9DFDC]">
+            <div>
+              <label for="exFR" class="block font-semibold text-[#526063] mb-0.5">FR (rpm)</label>
+              <input id="exFR" type="number" min="6" max="60" placeholder="Ej: 16" class="w-full rounded border border-[#D9DFDC] px-2.5 py-1.5 bg-white font-semibold" />
+            </div>
+            <div>
+              <label for="exTemp" class="block font-semibold text-[#526063] mb-0.5">Temperatura (°C)</label>
+              <input id="exTemp" type="number" step="0.1" min="33" max="43" placeholder="Ej: 36.6" class="w-full rounded border border-[#D9DFDC] px-2.5 py-1.5 bg-white font-semibold" />
+            </div>
+            <div>
+              <label for="exPABrazo" class="block font-semibold text-[#526063] mb-0.5">PA en brazo (mmHg)</label>
+              <input id="exPABrazo" type="text" placeholder="Ej: 130/80" class="w-full rounded border border-[#D9DFDC] px-2.5 py-1.5 bg-white font-semibold" />
+            </div>
+            <div>
+              <label for="exAuscultacion" class="block font-semibold text-[#526063] mb-0.5">Auscultación</label>
+              <select id="exAuscultacion" class="w-full rounded border border-[#D9DFDC] px-2.5 py-1.5 bg-white font-semibold">
+                <option value="No evaluada">No evaluada</option>
+                <option value="Normal">Normal</option>
+                <option value="Estertores / crepitantes">Estertores / crepitantes</option>
+                <option value="Sibilancias / roncus">Sibilancias / roncus</option>
+                <option value="Soplo / galope S3">Soplo / galope S3</option>
+              </select>
+            </div>
+            <div>
+              <label for="exEdema" class="block font-semibold text-[#526063] mb-0.5">Edema MMII</label>
+              <select id="exEdema" class="w-full rounded border border-[#D9DFDC] px-2.5 py-1.5 bg-white font-semibold">
+                <option value="Ausente">Ausente</option>
+                <option value="Leve (+)">Leve (+)</option>
+                <option value="Moderado (++)">Moderado (++)</option>
+                <option value="Severo (+++)">Severo (+++)</option>
+              </select>
+            </div>
+            <div>
+              <label for="exPulsos" class="block font-semibold text-[#526063] mb-0.5">Pulsos / llenado</label>
+              <select id="exPulsos" class="w-full rounded border border-[#D9DFDC] px-2.5 py-1.5 bg-white font-semibold">
+                <option value="No evaluado">No evaluado</option>
+                <option value="Simétricos, <2 s">Simétricos, &lt;2 s</option>
+                <option value="Asimétricos / débiles">Asimétricos / débiles</option>
+                <option value="Llenado >3 s">Llenado &gt;3 s</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label for="exFondoOjo" class="block font-semibold text-[#526063] mb-0.5">Fondo de ojo</label>
+              <select id="exFondoOjo" class="w-full rounded border border-[#D9DFDC] px-2.5 py-1.5 bg-white font-semibold">
+                <option value="No realizado">No realizado</option>
+                <option value="Normal">Normal</option>
+                <option value="Retinopatía grado I–II">Retinopatía grado I–II</option>
+                <option value="Hemorragias / exudados / papiledema">Hemorragias / exudados / papiledema</option>
+              </select>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- CUADRO 4: EXÁMENES COMPLEMENTARIOS -->
+    <section class="clinical-card overflow-hidden">
+      <div class="px-5 py-3 border-b border-[#D9DFDC] bg-[#F9FAF8] flex items-center justify-between">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-[#1D4E6E]">Cuadro 4 · Exámenes Complementarios</h3>
+        <span id="examCountBadge" class="text-[11px] font-semibold text-[#526063]">0 adjuntos</span>
+      </div>
+      <div class="p-4 sm:p-5 space-y-4">
+        <div id="suggestedExamsList" class="flex flex-wrap gap-2 text-xs"></div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="rounded-lg border border-dashed border-[#D9DFDC] bg-[#F9FAF8] p-3.5 text-xs no-print">
+            <label for="examFilesInput" class="block font-semibold text-[#1C2526] mb-1.5">Adjuntar resultados (PDF / imagen)</label>
+            <input id="examFilesInput" type="file" multiple accept=".pdf,image/*" class="block w-full text-xs text-[#526063] file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#1C2526] file:text-white cursor-pointer" />
+            <ul id="attachedExamsList" class="mt-2.5 space-y-1 text-[11px] text-[#1C2526]"></ul>
+          </div>
+          <div class="text-xs">
+            <label for="examNotes" class="block font-semibold text-[#1C2526] mb-1.5">Notas o hallazgos relevantes</label>
+            <textarea id="examNotes" rows="3" placeholder="Ej: ECG ritmo sinusal, creatinina 0.9 mg/dL..." class="w-full rounded-lg border border-[#D9DFDC] px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-[#1D4E6E]"></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESUMEN FINAL + EXPORTACIÓN PDF -->
+    <section class="clinical-card overflow-hidden">
+      <div class="px-5 py-3 border-b border-[#D9DFDC] bg-[#1C2526] text-white flex flex-wrap items-center justify-between gap-2">
+        <h3 class="text-xs font-bold uppercase tracking-wider">Resumen Final Clínico</h3>
+        <div class="flex items-center gap-2 no-print">
+          <button id="btnCopySummary" type="button" class="px-3 py-1.5 rounded-lg border border-stone-500 hover:bg-stone-800 text-white text-xs font-semibold cursor-pointer transition">
+            Copiar texto
+          </button>
+          <button id="btnExportPdf" type="button" class="px-3.5 py-1.5 rounded-lg bg-[#2D6A4F] hover:bg-[#245640] text-white text-xs font-semibold cursor-pointer transition">
+            ⬇ Exportar resumen en PDF
+          </button>
+        </div>
+      </div>
+      <div class="p-4 sm:p-5">
+        <pre id="finalSummaryText" class="w-full whitespace-pre-wrap break-words rounded-lg bg-[#F9FAF8] text-[#1C2526] p-4 text-xs sm:text-sm font-sans leading-relaxed border border-[#D9DFDC]"></pre>
+        <p class="text-[11px] text-[#526063] mt-3">
+          <strong>Autoría:</strong> Dr. Kevin Amador (Kevin Esau Amador Arteaga). Herramienta de apoyo a la correlación clínica preliminar; no sustituye la valoración médica presencial.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 space-y-2 pointer-events-none no-print"></div>
+
+  <script>
+    const attachedExams = [];
+
+    const GROUP_LABELS = {
+      pediatrico: 'Pediátrico / adolescente (<18 años)',
+      joven: 'Adulto joven (18–39 años)',
+      medio: 'Adulto de mediana edad (40–64 años)',
+      mayor: 'Adulto mayor (≥65 años)'
+    };
+
+    function notify(msg) {
+      const box = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = 'toast-anim bg-[#1C2526] text-white text-xs font-semibold px-4 py-2.5 rounded-lg shadow-lg border border-stone-700';
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.22s ease';
+        setTimeout(() => el.remove(), 240);
+      }, 2800);
+    }
+
+    function loadScriptPromise(src) {
+      return new Promise((resolve, reject) => {
+        if (document.querySelector(`script[src="${src}"]`)) {
+          resolve();
+          return;
+        }
+        const s = document.createElement('script');
+        s.src = src;
+        s.async = true;
+        s.onload = () => resolve();
+        s.onerror = () => reject(new Error(`No se pudo cargar ${src}`));
+        document.head.appendChild(s);
+      });
+    }
+
+    function setOcrStatus(show, text = '', pct = 0) {
+      const box = document.getElementById('ocrStatusBox');
+      if (!show) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+      document.getElementById('ocrStatusText').textContent = text;
+      document.getElementById('ocrStatusPct').textContent = pct ? `${Math.round(pct)}%` : '';
+      document.getElementById('ocrProgressBar').style.width = `${Math.max(5, Math.min(100, pct))}%`;
+    }
+
+    // Sincronización automática: al escribir edad se actualiza Grupo etario
+    function inferGroupFromAge(ageVal) {
+      const n = parseInt(ageVal, 10);
+      if (isNaN(n) || n <= 0) return '';
+      if (n < 18) return 'pediatrico';
+      if (n < 40) return 'joven';
+      if (n < 65) return 'medio';
+      return 'mayor';
+    }
+
+    function parseHealthTreeText(rawText) {
+      const clean = (rawText || '').replace(/\r/g, '\n');
+      document.getElementById('rawPdfText').textContent = clean.trim() || '—';
+      let found = 0;
+
+      const ageMatch = clean.match(/age\s*[:\s]\s*(\d{1,3})/i);
+      if (ageMatch) {
+        document.getElementById('inEdad').value = ageMatch[1];
+        document.getElementById('inGrupoEtario').value = inferGroupFromAge(ageMatch[1]);
+        found++;
+      }
+
+      if (/\bMale\b/i.test(clean)) {
+        document.getElementById('patientSex').value = 'Masculino';
+        found++;
+      } else if (/\bFemale\b/i.test(clean)) {
+        document.getElementById('patientSex').value = 'Femenino';
+        found++;
+      }
+
+      const durMatch = clean.match(/Duration\s*[:\s]\s*(\d{2}:\d{2}:\d{2})/i);
+      if (durMatch) {
+        document.getElementById('oxDuration').value = durMatch[1];
+        found++;
+      }
+
+      const m95 = clean.match(/(?:≥|>=|ge|\b95-100)\s*95?\s+(\d{2}:\d{2}:\d{2})\s+(\d{1,3})\s*%/i) ||
+                  clean.match(/95\s*[-–]\s*100\s+(\d{2}:\d{2}:\d{2})\s+(\d{1,3})\s*%/i);
+      if (m95) {
+        document.getElementById('spo2_95_time').value = m95[1];
+        document.getElementById('spo2_95').value = m95[2];
+        found += 2;
+      }
+
+      const m9094 = clean.match(/90\s*[-–]\s*94\s+\d{2}:\d{2}:\d{2}\s+(\d{1,3})\s*%/i);
+      if (m9094) {
+        document.getElementById('spo2_90_94').value = m9094[1];
+        found++;
+      }
+
+      // Capturar <90% solo para evaluarlo con la regla de >45 segundos
+      const mLt90 = clean.match(/<\s*90\s+(\d{2}):(\d{2}):(\d{2})\s+(\d{1,3})\s*%/i);
+      if (mLt90) {
+        const secs = (parseInt(mLt90[1], 10) * 3600) + (parseInt(mLt90[2], 10) * 60) + parseInt(mLt90[3], 10);
+        document.getElementById('spo2_low_dur_sec').value = secs;
+        document.getElementById('spo2_lt90').value = mLt90[4];
+        found++;
+      }
+
+      const mFc = clean.match(/50\s*[-–]\s*120\s+\d{2}:\d{2}:\d{2}\s+(\d{1,3})\s*%/i);
+      if (mFc) {
+        document.getElementById('fc_50_120').value = mFc[1];
+        found++;
+      }
+
+      return found;
+    }
+
+    async function processOximeterFile(file) {
+      if (!file) return;
+      try {
+        setOcrStatus(true, 'Iniciando lectura...', 12);
+        if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+          await loadScriptPromise('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+          pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+          const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+          let fullText = '';
+          for (let p = 1; p <= pdf.numPages; p++) {
+            const page = await pdf.getPage(p);
+            const tc = await page.getTextContent();
+            const items = tc.items.map(it => ({ str: it.str.trim(), x: Math.round(it.transform[4]), y: Math.round(it.transform[5]) })).filter(it => it.str.length > 0);
+            items.sort((a, b) => (Math.abs(b.y - a.y) > 4 ? b.y - a.y : a.x - b.x));
+            let lastY = null;
+            items.forEach(it => {
+              if (lastY !== null && Math.abs(it.y - lastY) > 4) fullText += '\n';
+              else if (lastY !== null) fullText += ' ';
+              fullText += it.str;
+              lastY = it.y;
+            });
+            fullText += '\n';
+          }
+          let matched = parseHealthTreeText(fullText);
+          if (matched < 2) {
+            setOcrStatus(true, 'Ejecutando OCR (Tesseract.js)...', 30);
+            await loadScriptPromise('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+            const page = await pdf.getPage(1);
+            const viewport = page.getViewport({ scale: 2.2 });
+            const canvas = document.createElement('canvas');
+            canvas.width = viewport.width;
+            canvas.height = viewport.height;
+            await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+            const ocrResult = await Tesseract.recognize(canvas, 'eng', {
+              logger: m => { if (m.status === 'recognizing text') setOcrStatus(true, 'Leyendo tabla con OCR...', 35 + m.progress * 60); }
+            });
+            matched = parseHealthTreeText(ocrResult.data.text);
+          }
+          setOcrStatus(true, `Lectura completada (${matched} campos).`, 100);
+          document.getElementById('oxValuesDetails').open = true;
+          analyzeAll();
+          notify(`PDF procesado (${matched} campos).`);
+        } else {
+          setOcrStatus(true, 'Cargando OCR para imagen...', 20);
+          await loadScriptPromise('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+          const ocrResult = await Tesseract.recognize(file, 'eng', {
+            logger: m => { if (m.status === 'recognizing text') setOcrStatus(true, 'Leyendo imagen con OCR...', 25 + m.progress * 70); }
+          });
+          const matched = parseHealthTreeText(ocrResult.data.text);
+          setOcrStatus(true, `OCR finalizado (${matched} campos).`, 100);
+          document.getElementById('oxValuesDetails').open = true;
+          analyzeAll();
+          notify(`Imagen procesada (${matched} campos).`);
+        }
+      } catch (err) {
+        console.error(err);
+        setOcrStatus(true, 'Error al procesar el archivo.', 100);
+        notify('No se pudo leer el archivo automáticamente.');
+      }
+    }
+
+    function getBPAverages() {
+      const readings = [
+        { sys: parseFloat(document.getElementById('bp1_sys').value), dia: parseFloat(document.getElementById('bp1_dia').value), pul: parseFloat(document.getElementById('bp1_pul').value) },
+        { sys: parseFloat(document.getElementById('bp2_sys').value), dia: parseFloat(document.getElementById('bp2_dia').value), pul: parseFloat(document.getElementById('bp2_pul').value) },
+        { sys: parseFloat(document.getElementById('bp3_sys').value), dia: parseFloat(document.getElementById('bp3_dia').value), pul: parseFloat(document.getElementById('bp3_pul').value) }
+      ].filter(r => !isNaN(r.sys) && !isNaN(r.dia) && r.sys > 0 && r.dia > 0);
+      if (!readings.length) return { count: 0, sys: 0, dia: 0, pul: 0, map: 0 };
+      const avgSys = Math.round(readings.reduce((a, r) => a + r.sys, 0) / readings.length);
+      const avgDia = Math.round(readings.reduce((a, r) => a + r.dia, 0) / readings.length);
+      const pulVals = readings.filter(r => !isNaN(r.pul) && r.pul > 0);
+      const avgPul = pulVals.length ? Math.round(pulVals.reduce((a, r) => a + r.pul, 0) / pulVals.length) : 0;
+      const map = Math.round(avgDia + (avgSys - avgDia) / 3);
+      return { count: readings.length, sys: avgSys, dia: avgDia, pul: avgPul, map };
+    }
+
+    function analyzeAll() {
+      const rawAge = document.getElementById('inEdad').value.trim();
+      const ageNum = parseInt(rawAge, 10);
+      const hasAge = rawAge !== '' && !isNaN(ageNum) && ageNum > 0;
+      const selectedGroup = document.getElementById('inGrupoEtario').value;
+      const effectiveGroup = selectedGroup || (hasAge ? inferGroupFromAge(ageNum) : '');
+      const hasGroupOrAge = hasAge || effectiveGroup !== '';
+
+      const sex = document.getElementById('patientSex').value;
+      const dur = document.getElementById('oxDuration').value.trim();
+      const s95 = parseFloat(document.getElementById('spo2_95').value) || 0;
+      const s95t = document.getElementById('spo2_95_time').value.trim();
+      const s9094 = parseFloat(document.getElementById('spo2_90_94').value) || 0;
+      const slt90 = parseFloat(document.getElementById('spo2_lt90').value) || 0;
+      const s8089 = parseFloat(document.getElementById('spo2_80_89').value) || 0;
+      const lowDurSec = parseFloat(document.getElementById('spo2_low_dur_sec').value) || 0;
+      const fcPct = parseFloat(document.getElementById('fc_50_120').value) || 0;
+
+      // Regla de los 45 segundos para saturación baja
+      const isLowSpo2Emergency = lowDurSec > 45 && (slt90 > 0 || s8089 > 0 || (lowDurSec > 45 && s95 === 0 && s9094 === 0));
+      const c1Lt90Card = document.getElementById('c1Lt90Card');
+      const wrapLt90 = document.getElementById('wrapLt90');
+      if (isLowSpo2Emergency) {
+        c1Lt90Card.classList.remove('hidden');
+        wrapLt90.classList.remove('hidden');
+        document.getElementById('c1Lt90').textContent = `${Math.max(slt90, s8089) || 'Alerta'}%`;
+        document.getElementById('c1Lt90Dur').textContent = `Duración sostenida: ${lowDurSec} s`;
+        document.getElementById('lblLt90').textContent = `${Math.max(slt90, s8089)}% (${lowDurSec} s)`;
+      } else {
+        c1Lt90Card.classList.add('hidden');
+        wrapLt90.classList.add('hidden');
+      }
+
+      const bp = getBPAverages();
+      const hasOx = s95 > 0 || s9094 > 0 || isLowSpo2Emergency;
+
+      // Clasificación PA según grupo etario
+      let bpCat = '';
+      let bpLevel = 0;
+      if (bp.count > 0) {
+        if (bp.sys >= 180 || bp.dia >= 120) {
+          bpCat = 'Crisis hipertensiva (≥180/120)';
+          bpLevel = 2;
+        } else if (bp.sys >= 160 || bp.dia >= 100) {
+          bpCat = effectiveGroup === 'joven' ? 'HTA Grado 2 precoz (descartar secundaria)' : 'HTA Grado 2 (≥160/100)';
+          bpLevel = 2;
+        } else if (bp.sys >= 140 || bp.dia >= 90) {
+          bpCat = effectiveGroup === 'mayor' ? 'HTA Grado 1 (objetivo individualizado ≥65 a)' :
+                  effectiveGroup === 'joven' ? 'HTA Grado 1 precoz (<40 años)' : 'HTA Grado 1 (140–159 / 90–99)';
+          bpLevel = 1;
+        } else if (bp.sys >= 130 || bp.dia >= 80) {
+          bpCat = effectiveGroup === 'mayor' ? 'PA Normal-Alta' : 'PA Elevada / Normal-Alta';
+          bpLevel = effectiveGroup === 'mayor' ? 0 : 1;
+        } else {
+          bpCat = effectiveGroup === 'pediatrico' ? 'Verificar percentil pediátrico' : 'PA Normal (<130/80)';
+          bpLevel = 0;
+        }
+      }
+
+      document.getElementById('bpAvgText').textContent = bp.count ? `${bp.sys}/${bp.dia}` : '—/—';
+      document.getElementById('bpMapText').textContent = bp.count ? bp.map : '—';
+      document.getElementById('bpPulText').textContent = bp.pul || '—';
+
+      const sugBox = document.getElementById('bpSuggestionBox');
+      if (bp.count === 0) {
+        sugBox.classList.add('hidden');
+      } else {
+        sugBox.classList.remove('hidden');
+        sugBox.textContent = bp.count === 1
+          ? 'Realiza Toma 2 (1–2 min después) para confirmar la cifra.'
+          : bp.count === 2
+          ? 'Si hubo diferencia >5 mmHg, realiza Toma 3 tras 1–2 min.'
+          : 'Protocolo completo de 3 tomas registrado.';
+      }
+
+      // Meta de Cuadro 1 (solo muestra Grupo etario si hay edad o grupo seleccionado)
+      const metaParts = [];
+      if (hasGroupOrAge) {
+        const gLabel = GROUP_LABELS[effectiveGroup] || '';
+        metaParts.push(gLabel ? `Grupo etario: ${gLabel}` : `Edad: ${ageNum} años`);
+      }
+      if (sex) metaParts.push(sex);
+      if (dur) metaParts.push(`Duración ${dur}`);
+      const c1Meta = document.getElementById('c1Meta');
+      if (metaParts.length) {
+        c1Meta.textContent = metaParts.join(' · ');
+        c1Meta.classList.remove('hidden');
+      } else {
+        c1Meta.textContent = '';
+        c1Meta.classList.add('hidden');
+      }
+
+      document.getElementById('c1BP').textContent = bp.count ? `${bp.sys}/${bp.dia} mmHg` : '—';
+      document.getElementById('c1BPCat').textContent = bpCat;
+      document.getElementById('c1BPCat').className = `text-[11px] font-semibold mt-0.5 ${bpLevel === 2 ? 'text-[#9F1239]' : bpLevel === 1 ? 'text-[#B45309]' : 'text-[#2D6A4F]'}`;
+      document.getElementById('c1Spo295').textContent = hasOx ? `${s95}%` : '—';
+      document.getElementById('c1Spo295Time').textContent = s95t;
+
+      // Media ponderada SpO2 (solo incluye <90% si duración sostenida >45 s)
+      const lowWeight = isLowSpo2Emergency ? Math.max(slt90, s8089) : 0;
+      const totalBar = s95 + s9094 + lowWeight;
+      let spo2Mean = null;
+      if (totalBar > 0) {
+        spo2Mean = ((s95 * 97.5) + (s9094 * 92) + (lowWeight * 86)) / totalBar;
+        document.getElementById('c1Spo2Mean').textContent = `${spo2Mean.toFixed(1)}%`;
+        document.getElementById('barGreen').style.width = `${(s95 / totalBar) * 100}%`;
+        document.getElementById('barAmber').style.width = `${(s9094 / totalBar) * 100}%`;
+        document.getElementById('barRed').style.width = `${(lowWeight / totalBar) * 100}%`;
+      } else {
+        document.getElementById('c1Spo2Mean').textContent = '—';
+        document.getElementById('barGreen').style.width = '0%';
+        document.getElementById('barAmber').style.width = '0%';
+        document.getElementById('barRed').style.width = '0%';
+      }
+      document.getElementById('lbl95').textContent = hasOx ? `${s95}%` : '—';
+      document.getElementById('lbl9094').textContent = hasOx ? `${s9094}%` : '—';
+
+      // Síntomas y exploración
+      const chkCefalea = document.getElementById('chkCefalea').checked;
+      const valCefalea = parseInt(document.getElementById('valCefalea').value, 10) || 0;
+      const chkVisual = document.getElementById('chkVisual').checked;
+      const chkDolorTorax = document.getElementById('chkDolorTorax').checked;
+      const valDisnea = parseInt(document.getElementById('valDisnea').value, 10) || 0;
+      const chkPalp = document.getElementById('chkPalpitaciones').checked;
+      const chkRonq = document.getElementById('chkRonquidos').checked;
+      const chkApneas = document.getElementById('chkApneas').checked;
+      const valEpworth = parseInt(document.getElementById('valEpworth').value, 10) || 0;
+      const redSymptoms = chkDolorTorax || chkVisual || valDisnea >= 3 || (chkCefalea && valCefalea >= 7);
+
+      const hasAnyData = hasGroupOrAge || bp.count > 0 || hasOx || redSymptoms || chkCefalea || chkRonq || chkApneas || chkPalp;
+
+      // Banner según jerarquía clínica
+      const banner = document.getElementById('alertBanner');
+      const bIcon = document.getElementById('bannerIcon');
+      const bTitle = document.getElementById('bannerTitle');
+      const bDesc = document.getElementById('bannerDesc');
+
+      if (!hasAnyData) {
+        banner.className = 'rounded-xl p-4 sm:p-5 border transition-colors duration-300 bg-white border-[#D9DFDC] text-[#1C2526]';
+        bIcon.className = 'w-9 h-9 rounded-lg bg-stone-100 text-stone-600 flex items-center justify-center shrink-0 text-base font-bold border border-stone-200';
+        bIcon.textContent = '—';
+        bTitle.textContent = 'Listo para evaluación';
+        bDesc.classList.add('hidden');
+      } else if (isLowSpo2Emergency || (bpLevel === 2 && redSymptoms) || (bp.sys >= 180 || bp.dia >= 120)) {
+        banner.className = 'rounded-xl p-4 sm:p-5 border transition-colors duration-300 bg-rose-50 border-[#9F1239] text-[#9F1239]';
+        bIcon.className = 'w-9 h-9 rounded-lg bg-[#9F1239] text-white flex items-center justify-center shrink-0 text-base font-bold';
+        bIcon.textContent = '!';
+        bTitle.textContent = isLowSpo2Emergency ? 'Emergencia por hipoxemia sostenida (>45 s)' : 'Prioridad alta: valoración médica urgente';
+        bDesc.textContent = isLowSpo2Emergency ? `Desaturación sostenida de ${lowDurSec} segundos detectada.` : 'Cifras críticas o signos de alarma activos.';
+        bDesc.classList.remove('hidden');
+      } else if (bpLevel === 2 || redSymptoms) {
+        banner.className = 'rounded-xl p-4 sm:p-5 border transition-colors duration-300 bg-amber-50 border-[#B45309] text-[#B45309]';
+        bIcon.className = 'w-9 h-9 rounded-lg bg-[#B45309] text-white flex items-center justify-center shrink-0 text-base font-bold';
+        bIcon.textContent = '▲';
+        bTitle.textContent = 'Atención prioritaria recomendada';
+        bDesc.textContent = 'Confirmar cifras con tensiómetro de brazo y correlacionar en consulta.';
+        bDesc.classList.remove('hidden');
+      } else if (bpLevel === 1 || (spo2Mean !== null && spo2Mean < 95)) {
+        banner.className = 'rounded-xl p-4 sm:p-5 border transition-colors duration-300 bg-[#F4F7F8] border-[#1D4E6E] text-[#1D4E6E]';
+        bIcon.className = 'w-9 h-9 rounded-lg bg-[#1D4E6E] text-white flex items-center justify-center shrink-0 text-base font-bold';
+        bIcon.textContent = 'i';
+        bTitle.textContent = 'Seguimiento ambulatorio sugerido';
+        bDesc.textContent = 'Hallazgos limítrofes que requieren control seriado.';
+        bDesc.classList.remove('hidden');
+      } else {
+        banner.className = 'rounded-xl p-4 sm:p-5 border transition-colors duration-300 bg-emerald-50/70 border-[#2D6A4F] text-[#2D6A4F]';
+        bIcon.className = 'w-9 h-9 rounded-lg bg-[#2D6A4F] text-white flex items-center justify-center shrink-0 text-base font-bold';
+        bIcon.textContent = '✓';
+        bTitle.textContent = 'Parámetros dentro de rango estable';
+        bDesc.classList.add('hidden');
+      }
+
+      // Alertas escalonadas
+      const syndromes = [], diseases = [], alarms = [];
+      if (effectiveGroup === 'pediatrico') {
+        syndromes.push('Interpretación pediátrica: correlacionar PA y FC con percentiles por edad, sexo y talla.');
+      }
+      if (bpLevel === 2) {
+        syndromes.push(effectiveGroup === 'joven' ? 'Síndrome hipertensivo severo en adulto joven (<40 años).' : 'Síndrome hipertensivo severo.');
+        diseases.push(effectiveGroup === 'joven' ? 'Descartar HTA secundaria (renal, endocrina, SAOS).' : 'HTA esencial no controlada o secundaria.');
+      } else if (bpLevel === 1) {
+        syndromes.push('Elevación tensional ambulatoria a confirmar.');
+      }
+      if (isLowSpo2Emergency) {
+        alarms.push(`Hipoxemia sostenida >45 s (${lowDurSec} s). Requiere evaluación médica inmediata.`);
+      }
+      if (chkRonq || chkApneas || valEpworth >= 11) {
+        diseases.push('Síndrome de apnea-hipopnea obstructiva del sueño (SAOS).');
+      }
+      if (chkDolorTorax) alarms.push('Dolor torácico opresivo.');
+      if (chkVisual) alarms.push('Alteraciones visuales.');
+      if (chkCefalea && valCefalea >= 7) alarms.push(`Cefalea intensa (EVA ${valCefalea}/10).`);
+      if (valDisnea >= 3) alarms.push(`Disnea limitante (mMRC ${valDisnea}).`);
+
+      const fillList = (id, arr) => {
+        document.getElementById(id).innerHTML = arr.length ? arr.map(t => `<li>${t}</li>`).join('') : '<li class="list-none -ml-4 text-[#526063]">—</li>';
+      };
+      fillList('listSyndromes', syndromes);
+      fillList('listDiseases', diseases);
+      fillList('listAlarms', alarms);
+
+      // Exámenes sugeridos
+      const exams = [];
+      if (bpLevel >= 1) {
+        exams.push('Verificación PA en brazo', 'ECG 12 derivaciones', 'Perfil metabólico / creatinina');
+        if (effectiveGroup === 'joven') exams.push('Estudio HTA secundaria (TSH, renina/aldosterona, eco renal)');
+      }
+      if (isLowSpo2Emergency) exams.push('Gasometría / Rx de tórax');
+      if (chkRonq || chkApneas) exams.push('Poligrafía / polisomnografía');
+      if (chkPalp) exams.push('Holter de ritmo 24 h');
+      document.getElementById('suggestedExamsList').innerHTML = exams.map(e => `<span class="px-2.5 py-1 rounded-md bg-[#F4F7F8] border border-[#D9DFDC] text-[#1D4E6E] font-semibold">${e}</span>`).join('');
+
+      // Resumen Final (Grupo etario solo se muestra si edad o grupo tienen valor)
+      const lines = ['CARDIOOX ALERT — RESUMEN CLÍNICO (Dr. Kevin Amador)'];
+      if (hasGroupOrAge) {
+        if (hasAge && effectiveGroup) {
+          lines.push(`Edad: ${ageNum} años | Grupo etario: ${GROUP_LABELS[effectiveGroup]}`);
+        } else if (hasAge) {
+          lines.push(`Edad: ${ageNum} años`);
+        } else {
+          lines.push(`Grupo etario: ${GROUP_LABELS[effectiveGroup]}`);
+        }
+      }
+      if (sex) lines.push(`Sexo: ${sex}`);
+      if (bp.count > 0) lines.push(`PA promedio (${bp.count} toma/s): ${bp.sys}/${bp.dia} mmHg | PAM: ${bp.map} mmHg | Pulso: ${bp.pul || '—'} lpm | ${bpCat}`);
+      if (hasOx) lines.push(`Oximetría (${dur || '—'}): SpO₂ media ponderada: ${spo2Mean !== null ? spo2Mean.toFixed(1) + '%' : '—'} | ≥95%: ${s95}% | 90–94%: ${s9094}%${fcPct ? ' | FC 50–120: ' + fcPct + '%' : ''}`);
+      if (isLowSpo2Emergency) lines.push(`EMERGENCIA OXIMETRÍA: Baja saturación sostenida >45 s (${lowDurSec} s).`);
+      if (hasAnyData) lines.push(`Estado: ${bTitle.textContent}`);
+      const notes = document.getElementById('examNotes').value.trim();
+      if (notes) lines.push(`Notas de exámenes: ${notes}`);
+      if (attachedExams.length) lines.push(`Adjuntos: ${attachedExams.map(f => f.name).join(', ')}`);
+      document.getElementById('finalSummaryText').textContent = lines.join('\n');
+    }
+
+    function resetAll() {
+      const ids = ['inEdad', 'inGrupoEtario', 'patientSex', 'oxDuration', 'spo2_95', 'spo2_95_time', 'spo2_90_94', 'spo2_low_dur_sec', 'spo2_lt90', 'spo2_80_89', 'fc_50_120', 'bp1_sys', 'bp1_dia', 'bp1_pul', 'bp2_sys', 'bp2_dia', 'bp2_pul', 'bp3_sys', 'bp3_dia', 'bp3_pul', 'exFR', 'exTemp', 'exPABrazo', 'examNotes'];
+      ids.forEach(id => { document.getElementById(id).value = ''; });
+      document.getElementById('valCefalea').value = 0;
+      document.getElementById('valDisnea').value = '0';
+      document.getElementById('valEpworth').value = 0;
+      ['chkCefalea', 'chkVisual', 'chkDolorTorax', 'chkPalpitaciones', 'chkRonquidos', 'chkApneas'].forEach(id => { document.getElementById(id).checked = false; });
+      document.getElementById('exAuscultacion').value = 'No evaluada';
+      document.getElementById('exEdema').value = 'Ausente';
+      document.getElementById('exPulsos').value = 'No evaluado';
+      document.getElementById('exFondoOjo').value = 'No realizado';
+      document.getElementById('rawPdfText').textContent = '—';
+      attachedExams.length = 0;
+      document.getElementById('examCountBadge').textContent = '0 adjuntos';
+      document.getElementById('attachedExamsList').innerHTML = '';
+      setOcrStatus(false);
+      analyzeAll();
+    }
+
+    async function exportSummaryPdf() {
+      const text = document.getElementById('finalSummaryText').textContent;
+      try {
+        await loadScriptPromise('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(14);
+        doc.text('CardioOx Alert — Resumen Clínico', 40, 48);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(10);
+        doc.text('Autor: Dr. Kevin Amador (Kevin Esau Amador Arteaga)', 40, 66);
+        const split = doc.splitTextToSize(text, 515);
+        doc.text(split, 40, 92);
+        doc.save('CardioOx_Alert_Resumen.pdf');
+        notify('PDF exportado.');
+      } catch (err) {
+        window.print();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Sincronización bidireccional Edad <-> Grupo etario
+      document.getElementById('inEdad').addEventListener('input', (e) => {
+        const inferred = inferGroupFromAge(e.target.value);
+        if (inferred) document.getElementById('inGrupoEtario').value = inferred;
+        analyzeAll();
+      });
+      document.getElementById('inGrupoEtario').addEventListener('change', analyzeAll);
+
+      // Botones globales únicos
+      document.getElementById('btnResetAll').addEventListener('click', () => {
+        resetAll();
+        notify('Campos reiniciados.');
+      });
+      document.getElementById('btnUploadAnalyze').addEventListener('click', () => {
+        analyzeAll();
+        notify('Datos actualizados y analizados.');
+      });
+
+      // Carga PDF / imagen
+      const oxInput = document.getElementById('oxFileInput');
+      const dropZone = document.getElementById('dropZone');
+      document.getElementById('btnSelectOxFile').addEventListener('click', (e) => { e.stopPropagation(); oxInput.value = ''; oxInput.click(); });
+      dropZone.addEventListener('click', () => { oxInput.value = ''; oxInput.click(); });
+      oxInput.addEventListener('change', (e) => { if (e.target.files?.[0]) processOximeterFile(e.target.files[0]); });
+
+      // Adjuntos
+      document.getElementById('examFilesInput').addEventListener('change', (e) => {
+        Array.from(e.target.files || []).forEach(f => attachedExams.push(f));
+        document.getElementById('examCountBadge').textContent = `${attachedExams.length} adjunto${attachedExams.length === 1 ? '' : 's'}`;
+        document.getElementById('attachedExamsList').innerHTML = attachedExams.map(f => `<li class="truncate">• ${f.name}</li>`).join('');
+        analyzeAll();
+      });
+
+      // Copiar y PDF
+      document.getElementById('btnCopySummary').addEventListener('click', () => {
+        const ta = document.createElement('textarea');
+        ta.value = document.getElementById('finalSummaryText').textContent;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); notify('Resumen copiado.'); } catch (e) {}
+        ta.remove();
+      });
+      document.getElementById('btnExportPdf').addEventListener('click', exportSummaryPdf);
+
+      // Iniciar limpio en cero
+      resetAll();
+    });
+  </script>
+</body>
+</html>
